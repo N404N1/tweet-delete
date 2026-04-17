@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ツイ消しbot｜コンソール用コード取得</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000;
+    color: #e7e9ea;
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+  }
+  .icon { font-size: 48px; margin-bottom: 20px; display: block; }
+  h1 {
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .sub {
+    font-size: 13px;
+    color: #536471;
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 18px;
+    background: #1d9bf0;
+    color: #fff;
+    border: none;
+    border-radius: 100px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.2s;
+    box-shadow: 0 0 30px rgba(29,155,240,0.3);
+  }
+  .copy-btn:active { transform: scale(0.97); }
+  .copy-btn.done {
+    background: #34c759;
+    box-shadow: 0 0 30px rgba(52,199,89,0.3);
+  }
+  .note {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #333;
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>コンソール用コードを<br>コピーする</h1>
+  <p class="sub">コピー後、ブラウザのコンソールに貼り付けてEnterを押してください</p>
+  <button class="copy-btn" id="btn" onclick="copyCode()">📋 コードをコピー</button>
+  <p class="note">コピーできたらnoteに戻って手順を続けてください</p>
+</div>
+<script>
+const CODE =
+"(function(){\n" +
+"const sleep=ms=>new Promise(r=>setTimeout(r,ms));\n" +
+"const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;\n" +
+"const modal=document.createElement('div');\n" +
+"modal.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;';\n" +
+"modal.innerHTML=" +
+  "'" +
+  '<div style="background:#fff;border-radius:16px;padding:28px;width:340px;font-family:sans-serif;box-shadow:0 8px 32px rgba(0,0,0,0.3);max-height:90vh;overflow-y:auto">' +
+  '<h2 style="margin:0 0 20px;font-size:18px;color:#0f1419">\uD83D\uDDD1\uFE0F \u30C4\u30A4\u30FC\u30C8\u524A\u9664 \u8A2D\u5B9A</h2>' +
+  '<div style="font-size:13px;font-weight:bold;color:#536471;margin-bottom:8px">\u524A\u9664\u3059\u308B\u5BFE\u8C61\u3092\u9078\u3076</div>' +
+  '<div style="background:#f7f9f9;border-radius:10px;padding:12px;margin-bottom:20px">' +
+  '<label style="display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;font-size:14px;color:#0f1419">' +
+  '<input type="checkbox" id="chkPost" checked style="width:18px;height:18px;cursor:pointer">' +
+  '\uD83D\uDCDD \u81EA\u5206\u306E\u30C4\u30A4\u30FC\u30C8</label>' +
+  '<label style="display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;font-size:14px;color:#0f1419">' +
+  '<input type="checkbox" id="chkRepost" checked style="width:18px;height:18px;cursor:pointer">' +
+  '\uD83D\uDD01 \u30EA\u30DD\u30B9\u30C8</label>' +
+  '<label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:#0f1419">' +
+  '<input type="checkbox" id="chkLike" style="width:18px;height:18px;cursor:pointer">' +
+  '\u2764\uFE0F \u3044\u3044\u306D</label></div>' +
+  '<label style="font-size:13px;color:#536471;font-weight:bold">\uD83D\uDD24 \u6B8B\u3059\u30AD\u30FC\u30EF\u30FC\u30C9\uFF08\u30AB\u30F3\u30DE\u533A\u5207\u308A\uFF09</label>' +
+  '<div style="font-size:11px;color:#aaa;margin:3px 0 5px">\u7A7A\u6B04\u306E\u307E\u307E\u306B\u3059\u308B\u3068 \u3053\u306E\u6761\u4EF6\u306F\u4F7F\u3044\u307E\u305B\u3093</div>' +
+  '<input id="kw" placeholder="\u3053\u3053\u306B\u5165\u529B" style="width:100%;margin-bottom:16px;padding:8px 10px;border:1px solid #cfd9de;border-radius:8px;font-size:14px;box-sizing:border-box;color:#333">' +
+  '<label style="font-size:13px;color:#536471;font-weight:bold">\u2764\uFE0F \u3044\u3044\u306D\u304C\u3053\u306E\u6570\u4EE5\u4E0A\u306E\u30C4\u30A4\u30FC\u30C8\u306F\u6B8B\u3059</label>' +
+  '<div style="font-size:11px;color:#aaa;margin:3px 0 5px">0\u306E\u307E\u307E\u306B\u3059\u308B\u3068 \u3053\u306E\u6761\u4EF6\u306F\u4F7F\u3044\u307E\u305B\u3093</div>' +
+  '<input id="lk" type="number" value="0" min="0" style="width:100%;margin-bottom:16px;padding:8px 10px;border:1px solid #cfd9de;border-radius:8px;font-size:14px;box-sizing:border-box;color:#333">' +
+  '<label style="font-size:13px;color:#536471;font-weight:bold">\uD83D\uDD16 \u6B8B\u3059\u30C4\u30A4\u30FC\u30C8ID\uFF08\u30AB\u30F3\u30DE\u533A\u5207\u308A\uFF09</label>' +
+  '<div style="font-size:11px;color:#aaa;margin:3px 0 5px">\u7A7A\u6B04\u306E\u307E\u307E\u306B\u3059\u308B\u3068 \u3053\u306E\u6761\u4EF6\u306F\u4F7F\u3044\u307E\u305B\u3093<br>ID\u306FURL\u306E\u672B\u5C3E\u306E\u6570\u5B57\u3067\u3059</div>' +
+  '<input id="ids" placeholder="\u3053\u3053\u306B\u5165\u529B" style="width:100%;margin-bottom:20px;padding:8px 10px;border:1px solid #cfd9de;border-radius:8px;font-size:14px;box-sizing:border-box;color:#333">' +
+  '<div id="err" style="color:#f4212e;font-size:12px;margin-bottom:8px;display:none">\u26A0\uFE0F \u524A\u9664\u3059\u308B\u5BFE\u8C61\u30921\u3064\u4EE5\u4E0A\u9078\u3093\u3067\u304F\u3060\u3055\u3044</div>' +
+  '<button id="startBtn" style="width:100%;padding:12px;background:#1d9bf0;color:#fff;border:none;border-radius:20px;font-size:15px;font-weight:bold;cursor:pointer">\u524A\u9664\u3092\u958B\u59CB\u3059\u308B</button>' +
+  '<button id="cancelBtn" style="width:100%;padding:10px;background:none;border:none;color:#536471;font-size:13px;cursor:pointer;margin-top:8px">\u30AD\u30E3\u30F3\u30BB\u30EB</button>' +
+  "</div>';\n" +
+"document.body.appendChild(modal);\n" +
+"document.getElementById('cancelBtn').onclick=()=>modal.remove();\n" +
+"document.getElementById('startBtn').onclick=()=>{\n" +
+"  const DO_POST=document.getElementById('chkPost').checked;\n" +
+"  const DO_REPOST=document.getElementById('chkRepost').checked;\n" +
+"  const DO_LIKE=document.getElementById('chkLike').checked;\n" +
+"  if(!DO_POST&&!DO_REPOST&&!DO_LIKE){document.getElementById('err').style.display='block';return;}\n" +
+"  const KEEP_KEYWORDS=document.getElementById('kw').value.split(',').map(s=>s.trim()).filter(Boolean);\n" +
+"  const KEEP_LIKES=parseInt(document.getElementById('lk').value)||0;\n" +
+"  const KEEP_IDS=document.getElementById('ids').value.split(',').map(s=>s.trim()).filter(Boolean);\n" +
+"  modal.remove();\n" +
+"  run(DO_POST,DO_REPOST,DO_LIKE,KEEP_KEYWORDS,KEEP_LIKES,KEEP_IDS);\n" +
+"};\n" +
+"async function run(DO_POST,DO_REPOST,DO_LIKE,KEEP_KEYWORDS,KEEP_LIKES,KEEP_IDS){\n" +
+"  const STOP_AT=500,INTERVAL_S=50,INTERVAL_L=200;\n" +
+"  const WAIT_S_MIN=120000,WAIT_S_MAX=180000,WAIT_L_MIN=600000,WAIT_L_MAX=900000;\n" +
+"  const shield=document.createElement('div');\n" +
+"  shield.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(0,0,0,0.4);cursor:not-allowed;';\n" +
+"  shield.innerHTML=" +
+  "'" +
+  '<div style="position:absolute;top:20px;left:50%;transform:translateX(-50%);background:#1d9bf0;color:#fff;padding:12px 24px;border-radius:20px;font-size:15px;font-weight:bold;text-align:center;line-height:1.8">' +
+  '\uD83E\uDD16 \u81EA\u52D5\u524A\u9664\u4E2D\u2026<br><span id="cd">0\u4EF6\u51E6\u7406\u6E08\u307F</span></div>' +
+  "';\n" +
+"  document.body.appendChild(shield);\n" +
+"  const disp=()=>shield.querySelector('#cd');\n" +
+"  function isProtected(tweet){\n" +
+"    const text=tweet.querySelector('[data-testid=tweetText]')?.textContent||'';\n" +
+"    if(KEEP_KEYWORDS.some(kw=>text.includes(kw))){console.log('\uD83D\uDD12 \u4FDD\u8B77\uFF08\u30AD\u30FC\u30EF\u30FC\u30C9\uFF09');return true;}\n" +
+"    if(KEEP_LIKES>0){const likes=parseInt(tweet.querySelector('[data-testid=like] span')?.textContent)||0;if(likes>=KEEP_LIKES){console.log('\uD83D\uDD12 \u4FDD\u8B77\uFF08\u3044\u3044\u306D'+likes+'\u4EF6\uFF09');return true;}}\n" +
+"    if(KEEP_IDS.length>0){const link=tweet.querySelector('a[href*=\"/status/\"]')?.href||'';const id=link.split('/status/')[1]?.split('?')[0]||'';if(KEEP_IDS.includes(id)){console.log('\uD83D\uDD12 \u4FDD\u8B77\uFF08ID\u6307\u5B9A\uFF09');return true;}}\n" +
+"    return false;\n" +
+"  }\n" +
+"  async function humanBehavior(){\n" +
+"    const actions=[\n" +
+"      async()=>{const d=rand(300,800);window.scrollBy(0,d);await sleep(rand(800,1500));window.scrollBy(0,-d);await sleep(rand(500,1000));},\n" +
+"      async()=>{for(let i=0;i<rand(2,4);i++){window.scrollBy(0,rand(100,300));await sleep(rand(400,900));}},\n" +
+"      async()=>{await sleep(rand(2000,5000));},\n" +
+"    ];\n" +
+"    await actions[rand(0,actions.length-1)]();\n" +
+"  }\n" +
+"  async function waitBreak(label,ms){\n" +
+"    const until=Date.now()+ms;\n" +
+"    while(Date.now()<until){disp().textContent='\u23F8 '+label+' \u6B8B\u308A'+Math.ceil((until-Date.now())/1000)+'\u79D2';await sleep(1000);}\n" +
+"  }\n" +
+"  let count=0,skipped=0;\n" +
+"  while(count<STOP_AT){\n" +
+"    const tweets=document.querySelectorAll('article[data-testid=tweet]');\n" +
+"    if(tweets.length===0){window.scrollTo(0,document.body.scrollHeight);await sleep(rand(1500,3000));continue;}\n" +
+"    const tweet=tweets[0];let processed=false;\n" +
+"    if(isProtected(tweet)){skipped++;window.scrollBy(0,rand(200,400));await sleep(rand(1000,2000));continue;}\n" +
+"    if(DO_POST&&!processed){\n" +
+"      const caret=tweet.querySelector('[data-testid=caret]');\n" +
+"      if(caret){caret.click();await sleep(rand(600,1200));\n" +
+"        const del=[...document.querySelectorAll('[role=menuitem]')].find(el=>el.textContent.trim()==='\u524A\u9664'||el.textContent.trim()==='Delete');\n" +
+"        if(del){del.click();await sleep(rand(600,1000));const confirmBtn=document.querySelector('[data-testid=confirmationSheetConfirm]');if(confirmBtn){confirmBtn.click();count++;console.log('\u2705 '+count+'\u4EF6\u524A\u9664\uFF08\u30C4\u30A4\u30FC\u30C8\uFF09');processed=true;}}\n" +
+"        else{document.body.click();await sleep(500);}\n" +
+"      }\n" +
+"    }\n" +
+"    if(DO_REPOST&&!processed){\n" +
+"      const rt=tweet.querySelector('[data-testid=unretweet]');\n" +
+"      if(rt){rt.click();await sleep(rand(600,1200));\n" +
+"        const undo=[...document.querySelectorAll('[role=menuitem]')].find(el=>el.textContent.trim()==='\u30DD\u30B9\u30C8\u3092\u53D6\u308A\u6D88\u3059');\n" +
+"        if(undo){undo.click();count++;console.log('\u2705 '+count+'\u4EF6\u53D6\u308A\u6D88\u3057\uFF08\u30EA\u30DD\u30B9\u30C8\uFF09');processed=true;}\n" +
+"        else{document.body.click();await sleep(500);}\n" +
+"      }\n" +
+"    }\n" +
+"    if(DO_LIKE&&!processed){\n" +
+"      const liked=tweet.querySelector('[data-testid=unlike]');\n" +
+"      if(liked){liked.click();count++;console.log('\u2705 '+count+'\u4EF6\u53D6\u308A\u6D88\u3057\uFF08\u3044\u3044\u306D\uFF09');processed=true;}\n" +
+"    }\n" +
+"    if(!processed)window.scrollBy(0,rand(200,400));\n" +
+"    disp().textContent=count+'\u4EF6\u51E6\u7406 / \u4FDD\u8B77'+skipped+'\u4EF6';\n" +
+"    if(count>0&&count%INTERVAL_L===0)await waitBreak('\u9577\u4F11\u61A9',rand(WAIT_L_MIN,WAIT_L_MAX));\n" +
+"    else if(count>0&&count%INTERVAL_S===0)await waitBreak('\u5C0F\u4F11\u61A9',rand(WAIT_S_MIN,WAIT_S_MAX));\n" +
+"    else{await sleep(rand(2000,8000));if(rand(1,5)===1)await humanBehavior();}\n" +
+"  }\n" +
+"  disp().textContent='\u2705 '+count+'\u4EF6\u5B8C\u4E86\uFF01\uFF08\u4FDD\u8B77:'+skipped+'\u4EF6\uFF09';\n" +
+"  shield.style.cursor='default';\n" +
+"}\n" +
+"})()";
+
+function copyCode() {
+  const btn = document.getElementById('btn');
+  function onSuccess() {
+    btn.textContent = '✅ コピーしました';
+    btn.classList.add('done');
+    setTimeout(() => {
+      btn.textContent = '📋 コードをコピー';
+      btn.classList.remove('done');
+    }, 2500);
+  }
+  // navigator.clipboard が使える場合（HTTPS・localhost）
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(CODE).then(onSuccess).catch(() => fallback());
+  } else {
+    fallback();
+  }
+  function fallback() {
+    const ta = document.createElement('textarea');
+    ta.value = CODE;
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      onSuccess();
+    } catch(e) {
+      btn.textContent = '❌ コピー失敗';
+      setTimeout(() => { btn.textContent = '📋 コードをコピー'; }, 2500);
+    }
+    document.body.removeChild(ta);
+  }
+}
+</script>
+
+</body>
+</html>
