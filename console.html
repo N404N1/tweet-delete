@@ -156,7 +156,7 @@ const CODE =
 "  }\n" +
 "  let count=0,skipped=0;\n" +
 "  while(count<STOP_AT){\n" +
-"    const tweets=document.querySelectorAll('article[data-testid=tweet]');\n" +
+"    const tweets=[...document.querySelectorAll('article[data-testid=tweet]')].filter(t=>!t.dataset.skip);\n" +
 "    if(tweets.length===0){window.scrollTo(0,document.body.scrollHeight);await sleep(rand(1500,3000));continue;}\n" +
 "    const tweet=tweets[0];let processed=false;\n" +
 "    if(isProtected(tweet)){skipped++;window.scrollBy(0,rand(200,400));await sleep(rand(1000,2000));continue;}\n" +
@@ -165,7 +165,7 @@ const CODE =
 "      if(caret){caret.click();await sleep(rand(600,1200));\n" +
 "        const del=[...document.querySelectorAll('[role=menuitem]')].find(el=>el.textContent.trim()==='\u524A\u9664'||el.textContent.trim()==='Delete');\n" +
 "        if(del){del.click();await sleep(rand(600,1000));const confirmBtn=document.querySelector('[data-testid=confirmationSheetConfirm]');if(confirmBtn){confirmBtn.click();count++;console.log('\u2705 '+count+'\u4EF6\u524A\u9664\uFF08\u30C4\u30A4\u30FC\u30C8\uFF09');processed=true;}}\n" +
-"        else{document.body.click();await sleep(500);}\n" +
+"        else{document.body.click();await sleep(500);tweet.dataset.skip='1';}\n" +
 "      }\n" +
 "    }\n" +
 "    if(DO_REPOST&&!processed){\n" +
@@ -180,7 +180,7 @@ const CODE =
 "      const liked=tweet.querySelector('[data-testid=unlike]');\n" +
 "      if(liked){liked.click();count++;console.log('\u2705 '+count+'\u4EF6\u53D6\u308A\u6D88\u3057\uFF08\u3044\u3044\u306D\uFF09');processed=true;}\n" +
 "    }\n" +
-"    if(!processed)window.scrollBy(0,rand(200,400));\n" +
+"    if(!processed){tweet.dataset.skip='1';window.scrollBy(0,rand(200,400));}\n" +
 "    disp().textContent=count+'\u4EF6\u51E6\u7406 / \u4FDD\u8B77'+skipped+'\u4EF6';\n" +
 "    if(count>0&&count%INTERVAL_L===0)await waitBreak('\u9577\u4F11\u61A9',rand(WAIT_L_MIN,WAIT_L_MAX));\n" +
 "    else if(count>0&&count%INTERVAL_S===0)await waitBreak('\u5C0F\u4F11\u61A9',rand(WAIT_S_MIN,WAIT_S_MAX));\n" +
