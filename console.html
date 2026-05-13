@@ -126,6 +126,7 @@ const CODE =
 "async function run(DO_POST,DO_REPOST,DO_LIKE,KEEP_KEYWORDS,KEEP_LIKES,KEEP_IDS){\n" +
 "  const STOP_AT=500,INTERVAL_S=50,INTERVAL_L=200;\n" +
 "  const WAIT_S_MIN=120000,WAIT_S_MAX=180000,WAIT_L_MIN=600000,WAIT_L_MAX=900000;\n" +
+"  let wakeLock=null;try{wakeLock=await navigator.wakeLock.request('screen');console.log('\uD83D\uDD14 \u30B9\u30EA\u30FC\u30D7\u30ED\u30C3\u30AF\u4E2D');}catch(e){console.log('\u26A0\uFE0F Wake Lock\u975E\u5BFE\u5FDC:',e.message);}\n" +
 "  const shield=document.createElement('div');\n" +
 "  shield.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;z-index:99999;background:rgba(0,0,0,0.4);cursor:not-allowed;';\n" +
 "  shield.innerHTML=" +
@@ -187,6 +188,7 @@ const CODE =
 "    else{await sleep(rand(2000,8000));if(rand(1,5)===1)await humanBehavior();}\n" +
 "  }\n" +
 "  disp().textContent='\u2705 '+count+'\u4EF6\u5B8C\u4E86\uFF01\uFF08\u4FDD\u8B77:'+skipped+'\u4EF6\uFF09';\n" +
+"  if(wakeLock)await wakeLock.release();\n" +
 "  shield.style.cursor='default';\n" +
 "}\n" +
 "})()";
